@@ -20,6 +20,7 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
+import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.inventory.ItemStack;
 
@@ -107,6 +108,20 @@ public class OneInTheChamberListener implements Listener {
 
         if (projectile instanceof AbstractArrow) {
             gameManager.handleProjectileShot(shooter);
+        }
+    }
+
+    @EventHandler
+    public void onProjectileHit(ProjectileHitEvent event) {
+        Projectile projectile = event.getEntity();
+        if (!(projectile instanceof AbstractArrow) || event.getHitBlock() == null
+                || !(projectile.getShooter() instanceof Player shooter)) {
+            return;
+        }
+        GameContext<Player, Location, World, Material, ItemStack, Sound, Block, Entity> context =
+                gameManager.getGameContext(shooter);
+        if (context != null && !context.getModuleConfig().getBoolean("gameplay.allow_arrow_pickup", true)) {
+            projectile.remove();
         }
     }
 
